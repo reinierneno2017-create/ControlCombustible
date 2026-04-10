@@ -1,0 +1,49 @@
+name: Build EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Nombre de la aplicación'
+        required: true
+        default: 'ControlCombustible'
+      width:
+        description: 'Ancho de la ventana'
+        required: true
+        default: '1400'
+      height:
+        description: 'Alto de la ventana'
+        required: true
+        default: '900'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Nativefier
+        run: npm install -g nativefier
+      
+      - name: Build EXE
+        run: |
+          nativefier . \
+            --name "${{ github.event.inputs.name }}" \
+            --platform windows \
+            --arch x64 \
+            --width ${{ github.event.inputs.width }} \
+            --height ${{ github.event.inputs.height }} \
+            --min-width 1024 \
+            --min-height 768
+      
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ControlCombustible-EXE
+          path: ./${{ github.event.inputs.name }}-win32-x64/
